@@ -10,10 +10,11 @@ const exchangeRow = (code: string) => ({
   quoteCurrencies: [], supportedResolutions: [], supportedFeatures: [], supportedOrderTypes: [],
 })
 
+// Like the real API (coinray_rest's Market): no market id.
 const staticRow = (coinraySymbol: string, extra = {}) => {
   const [exchangeCode, quote, base] = coinraySymbol.split("_")
   return {
-    id: 1, coinraySymbol, symbol: base + quote, symbolAlt: base + quote, quoteCurrency: quote,
+    coinraySymbol, symbol: base + quote, symbolAlt: base + quote, quoteCurrency: quote,
     underlyingQuoteCurrency: quote, baseLogoUrl: null, baseCurrency: base, exchangeCode, status: "ACTIVE", note: "",
     websocket: true, precisionBase: 8, precisionPrice: 2, precisionQuote: 8, minBase: 0, minQuote: 0,
     maxBase: "0", maxBaseMarket: "0", maxQuote: "0", minTrade: "0", maxTrade: null, makerFee: 0, takerFee: 0,
@@ -330,6 +331,7 @@ describe("activation", () => {
 describe("static loop", () => {
   test("200 merges in place (add, remove, update), 304 is a no-op", async () => {
     const {cache, server, calls, onStoreCache} = await setup()
+    const consoleError = vi.spyOn(console, "error")
     await cache.initialize()
     expect(onStoreCache).toHaveBeenCalledTimes(1)
     cache.setActiveExchanges(["BINA"])
@@ -362,6 +364,7 @@ describe("static loop", () => {
     expect(calls("markets/static").at(-1)[1].headers).toEqual({"If-None-Match": '"v1-BINA"'})
     expect(onStoreCache).toHaveBeenCalledTimes(2)
     expect(cache.getMarket("BINA_USDT_BTC")).toBe(btc)
+    expect(consoleError).not.toHaveBeenCalled()
     cache.destroy()
   })
 

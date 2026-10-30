@@ -83,7 +83,7 @@ export default class Market extends EventEmitter {
     } else if (Array.isArray(d)) {
       throwIsArray(d, false);
     }
-    checkNumber(d.id, false, "id");
+    checkNumber(d.id, true, "id"); // the markets endpoints serve no id
     checkString(d.coinraySymbol, false, "coinraySymbol");
     checkString(d.symbol, false, "symbol");
     checkString(d.symbolAlt, false, "symbolAlt");
