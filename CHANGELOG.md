@@ -1,3 +1,6 @@
+# Version 2.0.27
+- Static market refresh (every 10 min) no longer rejects every row for a missing id: updates and new markets are applied, and the "Expected number at id" console errors are gone
+
 # Version 2.0.26
 - subscribeCandles: a listener added to a symbol+resolution that is already streaming gets the buffered snapshot (current candle and previousCandles), instead of waiting for the next trade
 - fetchCandles for seconds resolutions waits up to 3s for the websocket snapshot instead of returning []
