@@ -171,11 +171,11 @@ describe("CoinrayCache formula symbols", () => {
 })
 
 describe("Coinray formula requests", () => {
-  test("formula symbols are url encoded, start time uses v2", async () => {
+  test("formula start time uses v2, the symbol is passed as is (_request encodes it)", async () => {
     const api = new Coinray("", {apiEndpoint: "http://localhost"} as any)
     const get = vi.spyOn(api, "get").mockResolvedValue({result: {startTime: "2020-01-01T00:00:00Z", candles: []}, _headers: {}})
     await api.fetchFirstCandleTime({coinraySymbol: `${A} + ${B}`, resolution: "1"})
-    expect(get).toHaveBeenCalledWith("candles/start-time", {version: "v2", params: {symbol: "BINA_USDT_XYZ%20%2B%20BINA_USDT_BTC", resolution: "1"}})
+    expect(get).toHaveBeenCalledWith("candles/start-time", {version: "v2", params: {symbol: `${A} + ${B}`, resolution: "1"}})
     await api.fetchFirstCandleTime({coinraySymbol: A, resolution: "1"})
     expect(get).toHaveBeenLastCalledWith("candles/start-time", {version: "v1", params: {symbol: A, resolution: "1"}})
   })
@@ -189,6 +189,6 @@ describe("Coinray formula requests", () => {
     const ws = vi.spyOn(api, "getWebsocketCandles")
     await api.fetchCandles({coinraySymbol: `${A} / ${B}`, resolution: "1", start: now - 3600, end: now})
     expect(ws).not.toHaveBeenCalled()
-    expect(get.mock.calls[0]).toEqual(["candles/open", {version: "v2", params: {symbol: "BINA_USDT_XYZ%20%2F%20BINA_USDT_BTC", resolution: "1"}}])
+    expect(get.mock.calls[0]).toEqual(["candles/open", {version: "v2", params: {symbol: `${A} / ${B}`, resolution: "1"}}])
   })
 })

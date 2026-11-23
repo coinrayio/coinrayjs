@@ -14,7 +14,7 @@ import {
 } from "./util";
 import Coinray from "./coinray";
 import Exchange from "./exchange";
-import {FuturesSettings, OrderType, Ticker, TickerSnapshot, TradingSession} from "./types";
+import {BrokerMarketInfo, FuturesSettings, OrderType, Ticker, TickerSnapshot, TradingSession} from "./types";
 import EventEmitter from "./event-emitter";
 
 export default class Market extends EventEmitter {
@@ -68,6 +68,8 @@ export default class Market extends EventEmitter {
   public marketCap: BigNumber;
   private _groupName?: string | null;
   public getPriceOverrides: any
+  // Set on broker (TradFi) markets only, e.g. IBKR_USD_AAPL_265598
+  public broker?: BrokerMarketInfo;
 
   public static Create(d: any, api: Coinray, exchange: Exchange): Market {
     Market.checkStatic(d);
@@ -363,6 +365,7 @@ export default class Market extends EventEmitter {
     // Copy event listeners or other dynamic state if necessary
     cloned.getPriceOverrides = this.getPriceOverrides;
     cloned.listeners = this.listeners
+    cloned.broker = this.broker
 
     return cloned;
   }

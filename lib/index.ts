@@ -4,6 +4,7 @@ import Coinray from "./coinray";
 import CoinrayCache from "./coinray-cache";
 import CurrentMarket from "./current-market";
 import FormulaMarket from "./formula-market";
+import Broker from "./broker";
 import locales from "./i18n/locales"
 
 export * from "./util";
@@ -13,6 +14,7 @@ export * from "./types";
 export * as types from "./types";
 export * from "./orders/limit-ladder"
 export * from "./formula"
+export {BrokerErrorCode, BROKER_CODES, isBrokerSymbol, brokerResolution} from "./broker"
 
 // bignumber.js 10 dropped the DEBUG flag and made invalid input -- undefined,
 // null, "", "abc" -- throw instead of yielding NaN, for the coercing methods
@@ -22,5 +24,5 @@ export * from "./formula"
 // its own copy would never reach this one -- it has to be set here.
 BigNumber.set({STRICT: false})
 
-export {CoinrayCache, CurrentMarket, FormulaMarket, locales}
+export {CoinrayCache, CurrentMarket, FormulaMarket, Broker, locales}
 export default Coinray

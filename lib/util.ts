@@ -263,10 +263,14 @@ export function resolutionToDuration(resolution: String): number {
       return MINUTES * 60
     case "120":
       return MINUTES * 120
+    case "180":
+      return MINUTES * 180
     case "240":
       return MINUTES * 240
     case "360":
       return MINUTES * 360
+    case "480":
+      return MINUTES * 480
     case "720":
       return MINUTES * 720
     case "D":

@@ -8,6 +8,8 @@ import TickerSubscriptions from "./ticker-subscriptions";
 import _ from "lodash";
 import {formulaCandles, formulaLegs, formulaSymbolInfo, FormulaNode, isFormula, latestFormulaCandle, parseFormula} from "./formula";
 import FormulaMarket from "./formula-market";
+import Broker, {isBrokerSymbol} from "./broker";
+import {BrokerInstrument} from "./types";
 
 interface ExchangeMap {
   [key: string]: Exchange;
@@ -63,6 +65,9 @@ export default class CoinrayCache extends EventEmitter {
   private activationTimer: any
   private activationPromise: Promise<void> | null = null
   private activationResolve: () => void
+  // TradFi broker accounts by code (IBKR). Their markets load on demand and are never stored.
+  private brokers = new Map<string, Broker>()
+  public brokerPollInterval = 5000
 
   // active = pinned ∪ subscribed ∪ leased, plus a grace period after dropping out
   private pinned = new Set<string>()
@@ -189,6 +194,9 @@ export default class CoinrayCache extends EventEmitter {
         console.error("Could not destroy coinray", error)
       }
     }
+
+    for (const broker of this.brokers.values()) broker.destroy()
+    this.brokers.clear()
 
     for (const timer of [this.tickersTimer, this.staticTimer, this.exchangesTimer, this.liveLoadTimer, this.activationTimer, this.tickerSubscriptionRefeshTimer]) {
       clearTimeout(timer)
@@ -469,7 +477,48 @@ export default class CoinrayCache extends EventEmitter {
     return this.exchanges
   }
 
+  // --- broker accounts ---
+
+  // The user's broker account: encryptedApiKey = base64url(exchange api key settings), as for getBalances.
+  // null removes it. Symbols of the broker are handled here from then on (markets, quotes, candles).
+  setBrokerAccount(code: string, encryptedApiKey: string | null) {
+    const broker = this.brokers.get(code)
+    if (broker) broker.setEncryptedApiKey(encryptedApiKey || undefined)
+    else if (encryptedApiKey) this.getBroker(code).setEncryptedApiKey(encryptedApiKey)
+  }
+
+  hasBrokerAccount(code: string): boolean {
+    return !!this.brokers.get(code)?.hasAccount
+  }
+
+  // Created on first use, so subscriptions made before the account is set start once it is.
+  getBroker(code: string): Broker {
+    let broker = this.brokers.get(code)
+    if (!broker) {
+      broker = new Broker(code, undefined, this.rootApi, (event, payload) => this.dispatchEvent(event, payload), this.brokerPollInterval)
+      this.brokers.set(code, broker)
+    }
+    return broker
+  }
+
+  private brokerFor(coinraySymbol: string): Broker | undefined {
+    return isBrokerSymbol(coinraySymbol) ? this.getBroker(`${coinraySymbol}`.split("_")[0]) : undefined
+  }
+
+  // Instrument search, max 20 results (no minTick: the market loads it on first use).
+  async searchBrokerInstruments(query: string, {code = "IBKR", type = undefined}: { code?: string, type?: string } = {}): Promise<BrokerInstrument[]> {
+    return this.getBroker(code).searchInstruments(query, type)
+  }
+
+  // getMarket() is synchronous and starts loading a broker market it does not have yet (marketsUpdated
+  // fires when it is in); this resolves once it is loaded.
+  async loadMarket(coinraySymbol: string): Promise<Market | undefined> {
+    const broker = this.brokerFor(coinraySymbol)
+    return broker ? broker.loadMarket(coinraySymbol) : this.getMarket(coinraySymbol)
+  }
+
   getExchange(exchangeCode): Exchange | undefined {
+    if (this.brokers.has(exchangeCode)) return this.brokers.get(exchangeCode).exchange
     return this.getExchanges()[exchangeCode] || Exchange.Create({
       id: -1,
       name: exchangeCode,
@@ -530,6 +579,8 @@ export default class CoinrayCache extends EventEmitter {
     if (parts.length < 3) {
       return
     }
+    const broker = this.brokerFor(coinraySymbol)
+    if (broker) return broker.getMarket(coinraySymbol)
     const exchange = this.getExchange(parts[0]);
     if (exchange) {
       return exchange.getMarket(coinraySymbol)
@@ -551,6 +602,8 @@ export default class CoinrayCache extends EventEmitter {
       const results = await Promise.all(legs.map((leg) => this.fetchCandles({coinraySymbol: leg, resolution, start, end, useWebSocket})))
       return formulaCandles(node, _.zipObject(legs, results))
     }
+    const broker = this.brokerFor(coinraySymbol)
+    if (broker) return broker.fetchCandles({coinraySymbol, resolution, start, end})
     const api = this.apiForSymbol(coinraySymbol)
     return api.fetchCandles({coinraySymbol, resolution, start, end, useWebSocket})
   }
@@ -569,6 +622,8 @@ export default class CoinrayCache extends EventEmitter {
       const times = await Promise.all(legs.map((leg) => this.fetchFirstCandleTime({coinraySymbol: leg, resolution})))
       return _.maxBy(times, (t) => new Date(t).getTime())
     }
+    const broker = this.brokerFor(coinraySymbol)
+    if (broker) return broker.fetchFirstCandleTime()
     const api = this.apiForSymbol(coinraySymbol)
     return api.fetchFirstCandleTime({coinraySymbol, resolution})
   }
@@ -576,6 +631,13 @@ export default class CoinrayCache extends EventEmitter {
   // Formulas subscribe their legs. Each listener's symbols are kept as requested (formulas unexpanded),
   // so dropping a formula or a plain symbol only drops legs no other requested symbol still needs.
   subscribeTickers(listenerId: string, coinraySymbols: string[], resetExisting = false) {
+    // Broker symbols are polled by their broker, not subscribed on the websocket
+    const [brokerSymbols, symbols] = _.partition(coinraySymbols, isBrokerSymbol)
+    if (resetExisting) for (const broker of this.brokers.values()) broker.unsubscribeQuotes(listenerId)
+    for (const [code, list] of Object.entries(_.groupBy(brokerSymbols, (s) => s.split("_")[0])) as [string, string[]][]) {
+      this.getBroker(code).subscribeQuotes(listenerId, list)
+    }
+    coinraySymbols = symbols
     this.updateRequestedTickers(listenerId, (requested) => {
       if (resetExisting) requested.clear()
       for (const symbol of coinraySymbols) requested.add(symbol)
@@ -607,12 +669,18 @@ export default class CoinrayCache extends EventEmitter {
   }
 
   unsubscribeAllTickers(listenerId: string) {
+    for (const broker of this.brokers.values()) broker.unsubscribeQuotes(listenerId)
     this.requestedTickers.delete(listenerId)
     this.tickerSubscriptions.unsubscribeAll(listenerId)
     this.scheduleTickerRefresh()
   }
 
   unsubscribeTickers(listenerId: string, coinraySymbols: string[]) {
+    const [brokerSymbols, symbols] = _.partition(coinraySymbols, isBrokerSymbol)
+    for (const [code, list] of Object.entries(_.groupBy(brokerSymbols, (s) => s.split("_")[0])) as [string, string[]][]) {
+      this.brokers.get(code)?.unsubscribeQuotes(listenerId, list)
+    }
+    coinraySymbols = symbols
     this.updateRequestedTickers(listenerId, (requested) => {
       for (const symbol of coinraySymbols) requested.delete(symbol)
     })
@@ -694,6 +762,8 @@ export default class CoinrayCache extends EventEmitter {
       await Promise.all(legCallbacks.map(([leg, cb]) => this.subscribeCandles({coinraySymbol: leg, resolution}, cb)))
       return callback
     }
+    const broker = this.brokerFor(coinraySymbol)
+    if (broker) return broker.subscribeCandles({coinraySymbol, resolution, lastCandle}, callback)
     const api = this.apiForSymbol(coinraySymbol)
     return api.subscribeCandles({coinraySymbol, resolution, lastCandle}, callback)
   }
@@ -708,28 +778,34 @@ export default class CoinrayCache extends EventEmitter {
       }
       return
     }
+    const broker = this.brokerFor(coinraySymbol)
+    if (broker) return broker.unsubscribeCandles({coinraySymbol, resolution}, callback)
     const api = this.apiForSymbol(coinraySymbol)
     await api.unsubscribeCandles({coinraySymbol, resolution}, callback)
   }
 
   async subscribeOrderBook({coinraySymbol}: MarketParam, callback: (payload: any) => void) {
+    if (isBrokerSymbol(coinraySymbol)) return // no order book or trades stream for brokers yet
     if (isFormula(coinraySymbol)) throw new Error("Not supported for formula symbols")
     const api = this.apiForSymbol(coinraySymbol)
     await api.subscribeOrderBook({coinraySymbol}, callback)
   }
 
   async unsubscribeOrderBook({coinraySymbol}: MarketParam, callback?: (payload: any) => void) {
+    if (isBrokerSymbol(coinraySymbol)) return // no order book or trades stream for brokers yet
     const api = this.apiForSymbol(coinraySymbol)
     await api.unsubscribeOrderBook({coinraySymbol}, callback)
   }
 
   async subscribeTrades({coinraySymbol}: MarketParam, callback: (payload: any) => void) {
+    if (isBrokerSymbol(coinraySymbol)) return // no order book or trades stream for brokers yet
     if (isFormula(coinraySymbol)) throw new Error("Not supported for formula symbols")
     const api = this.apiForSymbol(coinraySymbol)
     await api.subscribeTrades({coinraySymbol}, callback)
   }
 
   async unsubscribeTrades({coinraySymbol}: MarketParam, callback?: (payload: any) => void) {
+    if (isBrokerSymbol(coinraySymbol)) return // no order book or trades stream for brokers yet
     const api = this.apiForSymbol(coinraySymbol)
     await api.unsubscribeTrades({coinraySymbol}, callback)
   }

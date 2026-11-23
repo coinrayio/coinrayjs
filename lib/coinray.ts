@@ -39,8 +39,16 @@ import _, {chunk} from "lodash";
 import I18n from "./i18n";
 import {isFormula} from "./formula";
 
-// Formulas ("BINA_USDT_ETH / BINA_USDT_BTC") contain spaces, "+" and "/", which a raw query string would mangle
-const candleSymbolParam = (coinraySymbol: string) => isFormula(coinraySymbol) ? encodeURIComponent(coinraySymbol) : coinraySymbol
+// Query values are URL-encoded (formulas have spaces, "+" and "/", searches can have "&"). Commas and
+// colons stay literal so lists ("exchanges=BINA,KUCN") and symbols with ":" keep the URLs, and CDN
+// cache keys, they always had.
+const queryValue = (val: any) => encodeURIComponent(`${val}`).replace(/%2C/g, ",").replace(/%3A/g, ":")
+const queryString = (params: object) => {
+  const pairs = Object.entries(params)
+    .filter(([, val]) => val !== undefined && val !== null && val !== "" && val !== false)
+    .map(([key, val]) => `${encodeURIComponent(key)}=${queryValue(val)}`)
+  return pairs.length > 0 ? `?${pairs.join("&")}` : ""
+}
 
 // load the value from the package.json file
 // @ts-ignore
@@ -676,7 +684,7 @@ export default class Coinray {
     let {result: {startTime}} = await this.get("candles/start-time", {
       version: isFormula(coinraySymbol) ? "v2" : "v1",
       params: {
-        symbol: candleSymbolParam(coinraySymbol), resolution
+        symbol: coinraySymbol, resolution
       }
     })
     return startTime
@@ -701,7 +709,7 @@ export default class Coinray {
     let minTime = end + 1
     if (toBucketEnd(end, resolution) >= currentTime) {
       let openCandles = await this.getOpenCandles(useWebSocket, {
-        version: "v2", params: {symbol: candleSymbolParam(coinraySymbol), resolution: resolution,}
+        version: "v2", params: {symbol: coinraySymbol, resolution: resolution,}
       })
 
       if (openCandles.length > 0) {
@@ -721,7 +729,7 @@ export default class Coinray {
         let getParams = {
           version: "v2",
           params: {
-            symbol: candleSymbolParam(coinraySymbol),
+            symbol: coinraySymbol,
             resolution: resolution,
             ...timeParams
           }
@@ -789,7 +797,7 @@ export default class Coinray {
 
     const {symbol, resolution} = getParams.params
     // a formula has no websocket stream of its own, CoinrayCache feeds its live bar from the legs
-    const snapshot = isFormula(decodeURIComponent(symbol)) ? [] : await this.getWebsocketCandles(symbol, resolution)
+    const snapshot = isFormula(symbol) ? [] : await this.getWebsocketCandles(symbol, resolution)
     const indexedSnapshot = _.keyBy(snapshot, ({time}) => time.getTime())
 
     let {result} = await this.get("candles/open", getParams) // this goes directly to the backend
@@ -1054,6 +1062,20 @@ export default class Coinray {
     }
   };
 
+  // Broker API (/api/v2/broker/{code}/...): signed like account calls, credentials in the query.
+  brokerGet = async (brokerCode: string, path: string, {encryptedApiKey, params = {}}: { encryptedApiKey: string, params?: object }) => {
+    const {result} = await this.get(`broker/${brokerCode}/${path}`, {
+      secret: this._sessionKey,
+      apiEndpoint: this.config.orderEndpoint,
+      params: {
+        ...params,
+        credential: this._credential,
+        encryptedApiKey
+      }
+    });
+    return result
+  };
+
   setLeverage = async ({coinraySymbol, leverage, encryptedApiKey}) => {
     try {
       const {result} = await this.post("futures/leverage", {
@@ -1204,7 +1226,7 @@ export default class Coinray {
   ): Promise<{ result: any; _headers: Record<string, string>; _status?: number }> {
     const token = await this.getToken();
 
-    const paramString = Object.entries(params).length > 0 ? '?' + Object.entries(params).map(([key, val]) => val ? `${key}=${val}` : undefined).filter(Boolean).join('&') : "";
+    const paramString = queryString(params);
     const nonce = this.getNonce();
     const requestUri = `/api/${version}/${endpoint}${paramString}`;
 
@@ -1252,7 +1274,9 @@ export default class Coinray {
     } catch (error) {
       const {response} = error;
       if (response) {
-        const coinrayError = new CoinrayError(response.data?.error || {});
+        // Broker routes answer {s: "error", errmsg, code}, the rest {error: {code, message}}
+        const data = response.data
+        const coinrayError = new CoinrayError(data?.error || (data?.errmsg || data?.code ? {code: data.code, message: data.errmsg} : {}));
         coinrayError.status = response.status;
         throw coinrayError;
       } else {

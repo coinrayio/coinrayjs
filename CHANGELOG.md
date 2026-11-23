@@ -1,3 +1,11 @@
+# Version 2.1.0
+- Broker (TradFi) accounts, first IBKR: CoinrayCache.setBrokerAccount(code, encryptedApiKey) (null removes it), hasBrokerAccount, getBroker
+- IBKR_ symbols: getMarket loads the market on demand from /broker/IBKR/instruments/{name} (marketsUpdated fires when it is in, loadMarket resolves it), precision from minTick, market.broker holds description, type, listing exchange and delayed
+- subscribeTickers polls /broker/IBKR/quotes (5 s, 100 per call) into broker markets and fires tickersUpdated; fetchCandles pages /broker/IBKR/history; subscribeCandles folds polled prices into the live bar; order book and trades are no-ops
+- searchBrokerInstruments(query, {code, type}) for instrument search; brokerError event on session_ended, broker_not_available (polling stops until the account is set again), rate_limited (30 s backoff) and other broker errors
+- Broker market data is never stored: not in apiCache / onStoreCache, not in the candle cache
+- Coinray._request URL-encodes query values (commas and colons stay literal) and reads broker errors {s, errmsg, code} into CoinrayError errorCode/errorMessage; Coinray.brokerGet
+
 # Version 2.0.27
 - Static market refresh (every 10 min) no longer rejects every row for a missing id: updates and new markets are applied, and the "Expected number at id" console errors are gone
 

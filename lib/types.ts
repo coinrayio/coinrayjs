@@ -280,3 +280,43 @@ export interface CacheParams {
     (apiCache: object): void;
   }
 }
+
+// Broker (TradFi) market data, coinray_rest docs/broker-api.md
+export interface BrokerInstrument {
+  name: string, // IBKR_USD_AAPL_265598
+  brokerSymbol: string, // IBKR conid
+  ticker: string,
+  description: string,
+  type: string, // stock, etf, ...
+  exchange: string, // listing exchange
+  currency: string,
+  minTick?: number, // /instruments/{name} only, not in search results
+  lotSize?: number,
+  minQty?: number,
+}
+
+export interface BrokerMarketInfo {
+  description: string,
+  type: string,
+  listingExchange: string,
+  minTick?: number,
+  lotSize?: number,
+  delayed?: boolean, // no live market data subscription at the broker
+}
+
+export interface BrokerQuote {
+  s: "ok" | "error",
+  n: string,
+  v?: {
+    lp?: number, bid?: number, ask?: number, spread?: number,
+    open_price?: number, high_price?: number, low_price?: number, prev_close_price?: number,
+    volume?: number, ch?: number, chp?: number, delayed?: boolean,
+  }
+}
+
+export interface BrokerErrorEvent {
+  exchangeCode: string,
+  status?: number,
+  code?: string,
+  message?: string,
+}
