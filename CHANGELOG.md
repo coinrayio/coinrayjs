@@ -1,3 +1,7 @@
+# Version 2.1.1
+- Republish of 2.1.0, which went out from a stale dist without the broker client: same code as 2.1.0
+- prepublishOnly builds dist, so a publish always ships the current source
+
 # Version 2.1.0
 - Broker (TradFi) accounts, first IBKR: CoinrayCache.setBrokerAccount(code, encryptedApiKey) (null removes it), hasBrokerAccount, getBroker
 - IBKR_ symbols: getMarket loads the market on demand from /broker/IBKR/instruments/{name} (marketsUpdated fires when it is in, loadMarket resolves it), precision from minTick, market.broker holds description, type, listing exchange and delayed

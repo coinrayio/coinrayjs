@@ -1,6 +1,6 @@
 {
   "name": "coinrayjs",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Javascript Library for Coinray.io",
   "main": "./dist/coinrayjs.js",
   "type": "module",
@@ -16,6 +16,7 @@
     "preview": "vite preview",
     "dev": "vite",
     "build": "vite build && tsc -p tsconfig.types.json",
+    "prepublishOnly": "npm run build",
     "test": "vitest run",
     "test:watch": "vitest"
   },
