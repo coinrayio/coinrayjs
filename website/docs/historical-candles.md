@@ -17,8 +17,8 @@ suffix: `"1D"` for one day, `"1W"` for one week).
 const now = Math.floor(Date.now() / 1000);
 const dayAgo = now - 24 * 60 * 60;
 
-const candles = await coinray.fetchCandles({
-  coinraySymbol: "BINA_BTC_USDT",
+const candles = await client.fetchCandles({
+  coinraySymbol: "BINA_USDT_BTC",
   resolution: "60",       // 1-hour candles
   start: dayAgo,
   end: now,
@@ -50,8 +50,8 @@ interface Candle {
 Useful to bound a backfill so you don't request before the market existed.
 
 ```js
-const firstTime = await coinray.fetchFirstCandleTime({
-  coinraySymbol: "BINA_BTC_USDT",
+const firstTime = await client.fetchFirstCandleTime({
+  coinraySymbol: "BINA_USDT_BTC",
   resolution: "1D",
 });
 console.log("history starts at", firstTime.toISOString());
@@ -67,7 +67,7 @@ async function backfill(coinraySymbol, resolution, fromTs, toTs, windowSecs = 30
   const all = [];
   for (let start = fromTs; start < toTs; start += windowSecs) {
     const end = Math.min(start + windowSecs, toTs);
-    const page = await coinray.fetchCandles({coinraySymbol, resolution, start, end});
+    const page = await client.fetchCandles({coinraySymbol, resolution, start, end});
     all.push(...page);
   }
   return all;

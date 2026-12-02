@@ -6,14 +6,14 @@ title: Trading & accounts
 # Trading & accounts
 
 :::info Paid addon required
-Coinray API access is already a [paid product](./getting-started.md). The order-builder module
+Altrady Data API access is already a [paid product](./getting-started.md). The order-builder module
 (`LimitOrder`, `MarketOrder`, `OcoOrder`, `StopLimitOrder`, `LimitLadderOrder`) is **not part of
 the default API integration** — it requires an **additional paid addon** on top of your plan.
 Market data, historical candles, and real-time streaming work without it; placing orders through
-the builders does not. Contact Coinray to enable trading on your account.
+the builders does not. Contact Altrady Data to enable trading on your account.
 :::
 
-Trading in coinrayjs goes through the **order-builder module** — `LimitOrder`, `MarketOrder`,
+Trading in @altrady/data goes through the **order-builder module** — `LimitOrder`, `MarketOrder`,
 `OcoOrder`, `StopLimitOrder`, `LimitLadderOrder`. You don't hand raw numbers to the API.
 Instead you build an order from a `Market` (which carries precision, min/max sizes, and fees),
 let it normalize the amounts and **validate locally**, and only then submit it.
@@ -25,26 +25,26 @@ Market (precision, fees, min sizes, supportedOrderTypes)
 LimitOrder / MarketOrder / …        ← the trading module: computes amounts + validates
    │  order.isValid / order.errors
    ▼
-coinray.createOrder({...})          ← submit the validated order
+client.createOrder({...})          ← submit the validated order
 ```
 
 :::warning Handle keys with care
 Account/trading calls need an encrypted API key (`encryptedApiKey`). You never send the raw
-key to Coinray — you [wrap it first](#wrap-an-api-key). Treat the wrapped key as a secret.
+key to Altrady Data — you [wrap it first](#wrap-an-api-key). Treat the wrapped key as a secret.
 :::
 
 ## 1. Get the market
 
 The `Market` is the source of all the constraints the order builder needs. Fetch it from
-[`CoinrayCache`](./getting-started.md#using-coinraycache-for-discovery).
+[`AltradyDataCache`](./getting-started.md#using-altradydatacache-for-discovery).
 
 ```js
-import {CoinrayCache} from "coinrayjs";
+import { AltradyDataCache } from "@altrady/data";
 
-const cache = new CoinrayCache(token);
+const cache = new AltradyDataCache(token);
 await cache.initialize();
 
-const market = cache.getMarket("BINA_BTC_USDT");
+const market = cache.getMarket("BINA_USDT_BTC");
 // market.precisionBase / precisionQuote / precisionPrice
 // market.minBase / minQuote / makerFee / takerFee
 // market.supportedOrderTypes
@@ -56,7 +56,7 @@ Not every market accepts every order type. `market.supportedOrderTypes` is the g
 before offering an order type to the user.
 
 ```js
-import {OrderType} from "coinrayjs";
+import {OrderType} from "@altrady/data";
 
 if (!market.supportedOrderTypes.includes(OrderType.LIMIT)) {
   throw new Error(`${market.coinraySymbol} does not support limit orders`);
@@ -70,7 +70,7 @@ builder computes the matching base/quote amounts at the right precision and vali
 min sizes (and, with a `balanceLimit`, available funds).
 
 ```js
-import {LimitOrder, OrderSide, BalanceLimit} from "coinrayjs";
+import {LimitOrder, OrderSide, BalanceLimit} from "@altrady/data";
 import BigNumber from "bignumber.js";
 
 const order = new LimitOrder({
@@ -112,7 +112,7 @@ order.updateQuoteAmount(new BigNumber("1200"));
 `createOrder` takes the validated order's normalized values plus your encrypted key.
 
 ```js
-const {result} = await coinray.createOrder({
+const {result} = await client.createOrder({
   encryptedApiKey,
   coinraySymbol: order.coinraySymbol,
   type: order.orderType,        // OrderType.LIMIT
@@ -140,7 +140,7 @@ For multi-leg builders, submit each leg:
 
 ```js
 for (const leg of order.getOrders()) {
-  await coinray.createOrder({
+  await client.createOrder({
     encryptedApiKey,
     coinraySymbol: leg.coinraySymbol,
     type: leg.orderType,
@@ -157,12 +157,12 @@ Wrapping requires a device credential and session key — set them with `authent
 before wrapping.
 
 ```js
-import Coinray from "coinrayjs";
+import { AltradyData } from "@altrady/data";
 
-const coinray = new Coinray(token);
-coinray.authenticateDevice(credential, sessionKey);
+const client = new AltradyData(token);
+client.authenticateDevice(credential, sessionKey);
 
-const encryptedApiKey = await coinray.wrapApiKey({
+const encryptedApiKey = await client.wrapApiKey({
   apiKey: "EXCHANGE_API_KEY",
   apiSecret: "EXCHANGE_API_SECRET",
   // some exchanges also need: passphrase, uid, ...
@@ -172,9 +172,9 @@ const encryptedApiKey = await coinray.wrapApiKey({
 Verify it works:
 
 ```js
-const result = await coinray.testAccount({
+const result = await client.testAccount({
   exchangeCode: "BINA",
-  coinraySymbol: "BINA_BTC_USDT",
+  coinraySymbol: "BINA_USDT_BTC",
   encryptedApiKey,
 });
 ```
@@ -182,8 +182,8 @@ const result = await coinray.testAccount({
 ## Balances & positions
 
 ```js
-const balances = await coinray.getBalances({exchangeCode: "BINA", encryptedApiKey});
-const positions = await coinray.fetchPositions({exchangeCode: "BINA", encryptedApiKey});
+const balances = await client.getBalances({exchangeCode: "BINA", encryptedApiKey});
+const positions = await client.fetchPositions({exchangeCode: "BINA", encryptedApiKey});
 ```
 
 The `balances` map (`{base, quote}`) is exactly what the order builder's `balances` field
@@ -192,12 +192,12 @@ expects, so you can wire real balances straight into step 3.
 ## Update & cancel
 
 ```js
-import {OrderType, OrderSide} from "coinrayjs";
+import {OrderType, OrderSide} from "@altrady/data";
 import BigNumber from "bignumber.js";
 
-await coinray.updateOrder({
+await client.updateOrder({
   encryptedApiKey,
-  coinraySymbol: "BINA_BTC_USDT",
+  coinraySymbol: "BINA_USDT_BTC",
   orderId: "abc123",
   type: OrderType.LIMIT,
   side: OrderSide.BUY,
@@ -205,9 +205,9 @@ await coinray.updateOrder({
   price: new BigNumber("59000"),
 });
 
-await coinray.cancelOrder({
+await client.cancelOrder({
   encryptedApiKey,
-  coinraySymbol: "BINA_BTC_USDT",
+  coinraySymbol: "BINA_USDT_BTC",
   orderType: OrderType.LIMIT,
   orderId: "abc123",
 });
@@ -216,8 +216,8 @@ await coinray.cancelOrder({
 ## Futures settings
 
 ```js
-await coinray.setLeverage({coinraySymbol: "BINA_BTC_USDT", leverage: 5, encryptedApiKey});
-await coinray.setMarginType({coinraySymbol: "BINA_BTC_USDT", marginType: "isolated", encryptedApiKey});
+await client.setLeverage({coinraySymbol: "BINA_USDT_BTC", leverage: 5, encryptedApiKey});
+await client.setMarginType({coinraySymbol: "BINA_USDT_BTC", marginType: "isolated", encryptedApiKey});
 ```
 
 See the full surface in the **[API Reference](./api/index.md)**.

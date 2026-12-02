@@ -4,35 +4,33 @@ sidebar_position: 0
 title: Overview
 ---
 
-# coinrayjs
+# @altrady/data
 
-Official JavaScript / TypeScript client for [Coinray.io](https://coinray.io). It gives you
+Official JavaScript / TypeScript client for [Altrady Data](https://www.altrady.com/market-data). It gives you
 real-time market data (tickers, trades, order book, candles) over WebSockets, historical
-candle history, and authenticated trading against the exchanges Coinray aggregates.
+candle history, and authenticated trading against the exchanges Altrady Data aggregates.
 
 ```bash
-npm install coinrayjs
+npm install @altrady/data
 # or
-yarn add coinrayjs
+yarn add @altrady/data
 ```
 
 :::info Paid product
-Coinray API access requires a paid plan (you need a token), and the [trading order
+Altrady Data API access requires a paid plan (you need a token), and the [trading order
 builders](./trading.md) require an additional paid addon. See [Getting
 started](./getting-started.md) for details.
 :::
 
 ```js
-import Coinray from "coinrayjs";
+import { AltradyData } from "@altrady/data";
 
-const coinray = new Coinray(token, {
-  apiEndpoint: "https://gateway.coinray.eu",
-  orderEndpoint: "https://gateway.coinray.eu",
-  websocketEndpoint: "wss://gateway.coinray.eu/v1",
-});
+// Defaults to the Altrady Data gateway (data-gateway.altrady.com); pass
+// { apiEndpoint, orderEndpoint, websocketEndpoint } to override.
+const client = new AltradyData(token);
 
-const handle = coinray.subscribeTrades(
-  {coinraySymbol: "BINA_BTC_USDT"},
+const handle = client.subscribeTrades(
+  {coinraySymbol: "BINA_USDT_BTC"},
   ({trades}) => console.log(trades),
 );
 ```
@@ -50,13 +48,13 @@ const handle = coinray.subscribeTrades(
 
 | Use the... | When |
 | --- | --- |
-| `Coinray` client directly | You want fine-grained control over individual subscriptions and calls. |
-| `CoinrayCache` | You want exchanges + markets loaded and kept fresh for you, with a `CurrentMarket` helper per symbol. |
+| `AltradyData` client directly | You want fine-grained control over individual subscriptions and calls. |
+| `AltradyDataCache` | You want exchanges + markets loaded and kept fresh for you, with a `CurrentMarket` helper per symbol. |
 
-Most apps start with `CoinrayCache` for discovery (exchanges/markets) and use the underlying
-`Coinray` client for streaming and trading.
+Most apps start with `AltradyDataCache` for discovery (exchanges/markets) and use the underlying
+`AltradyData` client for streaming and trading.
 
-:::note Coinray symbols
-Markets are addressed by a **coinray symbol**: `EXCHANGE_BASE_QUOTE`, e.g. `BINA_BTC_USDT`
-(Binance BTC priced in USDT). You can discover valid symbols via `CoinrayCache`.
+:::note Altrady Data symbols
+Markets are addressed by an **Altrady Data symbol**: `EXCHANGE_QUOTE_BASE`, e.g. `BINA_USDT_BTC`
+(BTC priced in USDT on Binance). You can discover valid symbols via `AltradyDataCache`.
 :::

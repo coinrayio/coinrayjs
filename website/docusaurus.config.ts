@@ -3,8 +3,8 @@ import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 
 const config: Config = {
-  title: 'coinrayjs',
-  tagline: 'Official JavaScript client library for Coinray.io',
+  title: 'Altrady Data JS SDK',
+  tagline: 'Official JavaScript SDK for the Altrady Data API (@altrady/data, formerly coinrayjs)',
   favicon: 'img/favicon.png',
 
   future: {v4: true},
@@ -52,9 +52,9 @@ const config: Config = {
   themeConfig: {
     colorMode: {respectPrefersColorScheme: true},
     navbar: {
-      title: 'coinrayjs',
+      title: 'Altrady Data JS SDK',
       logo: {
-        alt: 'Coinray',
+        alt: 'Altrady Data',
         src: 'img/coinray-logo.png',
       },
       items: [
@@ -78,11 +78,11 @@ const config: Config = {
           title: 'More',
           items: [
             {label: 'GitHub', href: 'https://github.com/coinrayio/coinrayjs'},
-            {label: 'npm', href: 'https://www.npmjs.com/package/coinrayjs'},
+            {label: 'npm', href: 'https://www.npmjs.com/package/@altrady/data'},
           ],
         },
       ],
-      copyright: `Coinray.io · MIT licensed`,
+      copyright: `Altrady B.V. · MIT licensed`,
     },
     prism: {
       theme: prismThemes.github,

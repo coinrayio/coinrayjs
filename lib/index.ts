@@ -5,6 +5,7 @@ import CoinrayCache from "./coinray-cache";
 import CurrentMarket from "./current-market";
 import FormulaMarket from "./formula-market";
 import Broker from "./broker";
+import { AltradyData, AltradyDataCache, ALTRADY_DATA_ENDPOINTS } from "./altrady-data";
 import locales from "./i18n/locales"
 
 export * from "./util";
@@ -25,4 +26,7 @@ export {BrokerErrorCode, BROKER_CODES, isBrokerSymbol, brokerResolution} from ".
 BigNumber.set({STRICT: false})
 
 export {CoinrayCache, CurrentMarket, FormulaMarket, Broker, locales}
+// Altrady Data (formerly Coinray): the same client under its new name, defaulting
+// to the Altrady Data gateway. Coinray stays exported for existing code.
+export {AltradyData, AltradyDataCache, ALTRADY_DATA_ENDPOINTS, Coinray}
 export default Coinray

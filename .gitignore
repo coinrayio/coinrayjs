@@ -74,3 +74,4 @@ test/exchanges.json
 website/build/
 website/.docusaurus/
 website/docs/api/
+.publish/

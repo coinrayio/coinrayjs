@@ -1,3 +1,10 @@
+# Version 2.2.0
+- Altrady Data (formerly Coinray): the library is also published as `@altrady/data` (same code and version as `coinrayjs`, which stays published and unchanged for existing installs)
+- New `AltradyData` and `AltradyDataCache` classes: the same client and cache, defaulting to the Altrady Data gateway (`data-gateway.altrady.com`); endpoints can still be overridden. `ALTRADY_DATA_ENDPOINTS` exported
+- `Coinray` is now also a named export (the README's `import { Coinray }` didn't work before); the default export is unchanged
+- Docs rebranded to Altrady Data, with the market symbol format corrected to `EXCHANGE_QUOTE_BASE` (e.g. `BINA_USDT_BTC`)
+- `npm run publish:altrady-data` publishes the built library as `@altrady/data`
+
 # Version 2.1.1
 - Republish of 2.1.0, which went out from a stale dist without the broker client: same code as 2.1.0
 - prepublishOnly builds dist, so a publish always ships the current source

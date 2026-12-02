@@ -2,11 +2,11 @@ import React, {useRef, useState} from 'react';
 import Layout from '@theme/Layout';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 
-// Runs coinrayjs live in the browser. Everything is loaded via dynamic import
+// Runs @altrady/data (built from this repo, package dir name coinrayjs) live in the browser. Everything is loaded via dynamic import
 // inside the handlers so nothing touches the network during SSR/build.
 function Playground() {
   const [token, setToken] = useState('');
-  const [symbol, setSymbol] = useState('BINA_BTC_USDT');
+  const [symbol, setSymbol] = useState('BINA_USDT_BTC');
   const [log, setLog] = useState<string[]>([]);
   const clientRef = useRef<any>(null);
   const subRef = useRef<any>(null);
@@ -15,10 +15,10 @@ function Playground() {
     setLog((l) => [`${new Date().toLocaleTimeString()}  ${line}`, ...l].slice(0, 200));
 
   async function getClient() {
-    if (!token) throw new Error('Paste a Coinray token first.');
+    if (!token) throw new Error('Paste an Altrady Data token first.');
     if (!clientRef.current) {
-      const {default: Coinray} = await import('coinrayjs');
-      clientRef.current = new Coinray(token);
+      const {AltradyData} = await import('coinrayjs');
+      clientRef.current = new AltradyData(token);
       append('client created');
     }
     return clientRef.current;
@@ -79,12 +79,12 @@ function Playground() {
     <div style={{maxWidth: 860, margin: '0 auto', padding: '2rem 1rem'}}>
       <h1>Playground</h1>
       <p>
-        Run live coinrayjs calls from your browser. Paste a Coinray token, pick a market, and
-        fire calls. Calls go straight from this page to Coinray — nothing is sent anywhere else.
+        Run live Altrady Data calls from your browser. Paste an Altrady Data token, pick a market, and
+        fire calls. Calls go straight from this page to Altrady Data — nothing is sent anywhere else.
       </p>
 
       <label style={{display: 'block', marginBottom: 8}}>
-        Coinray token
+        Altrady Data token
         <input
           type="password"
           value={token}
@@ -95,7 +95,7 @@ function Playground() {
       </label>
 
       <label style={{display: 'block', marginBottom: 16}}>
-        Coinray symbol
+        Altrady Data symbol
         <input
           value={symbol}
           onChange={(e) => setSymbol(e.target.value)}
@@ -124,7 +124,7 @@ function Playground() {
 
 export default function PlaygroundPage() {
   return (
-    <Layout title="Playground" description="Run live coinrayjs API calls in your browser">
+    <Layout title="Playground" description="Run live Altrady Data API calls in your browser">
       <BrowserOnly>{() => <Playground />}</BrowserOnly>
     </Layout>
   );

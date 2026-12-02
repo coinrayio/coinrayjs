@@ -10,7 +10,7 @@ data types: `subscribeX(params, callback)` to start, `unsubscribeX(params, callb
 The socket connects automatically on the first subscription and re-subscribes on reconnect.
 
 :::tip Try it live
-Head to the **[Playground](/playground)** to run these subscriptions against Coinray with your
+Head to the **[Playground](/playground)** to run these subscriptions against Altrady Data with your
 own token and watch the messages arrive.
 :::
 
@@ -23,10 +23,10 @@ const onTrades = ({coinraySymbol, trades}) => {
   }
 };
 
-coinray.subscribeTrades({coinraySymbol: "BINA_BTC_USDT"}, onTrades);
+client.subscribeTrades({coinraySymbol: "BINA_USDT_BTC"}, onTrades);
 
 // later
-coinray.unsubscribeTrades({coinraySymbol: "BINA_BTC_USDT"}, onTrades);
+client.unsubscribeTrades({coinraySymbol: "BINA_USDT_BTC"}, onTrades);
 ```
 
 ## Order book
@@ -39,22 +39,22 @@ const onBook = ({coinraySymbol, type, orderBook}) => {
   console.log(coinraySymbol, type, orderBook.bids[0], orderBook.asks[0]);
 };
 
-coinray.subscribeOrderBook({coinraySymbol: "BINA_BTC_USDT"}, onBook);
-coinray.unsubscribeOrderBook({coinraySymbol: "BINA_BTC_USDT"}, onBook);
+client.subscribeOrderBook({coinraySymbol: "BINA_USDT_BTC"}, onBook);
+client.unsubscribeOrderBook({coinraySymbol: "BINA_USDT_BTC"}, onBook);
 ```
 
 ## Tickers
 
-Tickers are subscribed in batches by coinray symbol. Pass `reset: true` to replace the current
+Tickers are subscribed in batches by Altrady Data symbol. Pass `reset: true` to replace the current
 set instead of adding to it.
 
 ```js
 const onTicker = (ticker) => console.log(ticker.coinraySymbol, ticker.lastPrice);
 
-coinray.subscribeTickers(["BINA_BTC_USDT", "BINA_ETH_USDT"], false, onTicker);
+client.subscribeTickers(["BINA_USDT_BTC", "BINA_USDT_ETH"], false, onTicker);
 
-coinray.unsubscribeTickers(["BINA_ETH_USDT"], onTicker);
-coinray.unsubscribeAllTickers();
+client.unsubscribeTickers(["BINA_USDT_ETH"], onTicker);
+client.unsubscribeAllTickers();
 ```
 
 ## Candles (live)
@@ -67,13 +67,13 @@ const onCandle = ({coinraySymbol, candle}) => {
   console.log(coinraySymbol, candle.time, candle.open, candle.close);
 };
 
-coinray.subscribeCandles(
-  {coinraySymbol: "BINA_BTC_USDT", resolution: "60"},
+client.subscribeCandles(
+  {coinraySymbol: "BINA_USDT_BTC", resolution: "60"},
   onCandle,
 );
 
-coinray.unsubscribeCandles(
-  {coinraySymbol: "BINA_BTC_USDT", resolution: "60"},
+client.unsubscribeCandles(
+  {coinraySymbol: "BINA_USDT_BTC", resolution: "60"},
   onCandle,
 );
 ```
@@ -84,13 +84,13 @@ When you're focused on a single market (e.g. a trading screen), `CurrentMarket` 
 subscriptions for one symbol and tracks the latest ticker, trades, and order book for you.
 
 ```js
-import {CoinrayCache, CurrentMarket} from "coinrayjs";
+import {AltradyDataCache, CurrentMarket} from "@altrady/data";
 
-const cache = new CoinrayCache(token);
+const cache = new AltradyDataCache(token);
 await cache.initialize();
 
 const current = new CurrentMarket(cache);
-current.setMarket(cache.getMarket("BINA_BTC_USDT"));
+current.setMarket(cache.getMarket("BINA_USDT_BTC"));
 
 current.subscribeTrades((trades) => console.log("trades", trades));
 current.subscribeOrderBook((book) => console.log("book", book));
