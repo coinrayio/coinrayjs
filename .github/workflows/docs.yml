@@ -1,4 +1,4 @@
-name: Deploy docs
+name: Deploy docs redirect
 
 on:
   push:
@@ -22,19 +22,10 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      # Build the library first so the docs site's `coinrayjs` (file:..) dep resolves.
-      - run: yarn install --frozen-lockfile
-      - run: yarn build
-      - name: Build docs site
-        working-directory: website
-        run: |
-          yarn install --frozen-lockfile
-          yarn build
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: website/build
+          # The docs moved to www.altrady.com/market-data/docs (served by coinray-rails,
+          # built with coinray-rails' bin/sync-sdk-docs). This site only redirects.
+          path: website-redirect
       - id: deploy
         uses: actions/deploy-pages@v4

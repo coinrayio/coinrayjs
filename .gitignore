@@ -75,3 +75,4 @@ website/build/
 website/.docusaurus/
 website/docs/api/
 .publish/
+website/docs/charts/

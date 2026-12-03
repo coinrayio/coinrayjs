@@ -9,11 +9,6 @@ All streaming subscriptions return a callback-based handle. The pattern is the s
 data types: `subscribeX(params, callback)` to start, `unsubscribeX(params, callback)` to stop.
 The socket connects automatically on the first subscription and re-subscribes on reconnect.
 
-:::tip Try it live
-Head to the **[Playground](/playground)** to run these subscriptions against Altrady Data with your
-own token and watch the messages arrive.
-:::
-
 ## Trades
 
 ```js

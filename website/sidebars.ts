@@ -11,6 +11,21 @@ const sidebars: SidebarsConfig = {
     'historical-candles',
     'trading',
   ],
+  // Altrady Charts (copied in from the Superchart repo by coinray-rails' bin/sync-sdk-docs).
+  charts: [
+    'charts/index',
+    'charts/getting-started',
+    'charts/data-loading',
+    'charts/customization',
+    'charts/features',
+    'charts/indicators',
+    'charts/overlays',
+    'charts/scripts',
+    'charts/replay',
+    'charts/storage',
+    'charts/keyboard-shortcuts',
+    'charts/api-reference',
+  ],
   api: [
     {
       type: 'category',

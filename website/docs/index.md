@@ -42,7 +42,6 @@ const handle = client.subscribeTrades(
 - **[Historical candles](./historical-candles.md)** — fetch OHLC history for charts and backtests.
 - **[Trading & accounts](./trading.md)** — wrap API keys, place/cancel orders, read balances and positions. _(order builders are a paid addon)_
 - **[API Reference](./api/index.md)** — generated from the TypeScript types.
-- **[Playground](/playground)** — run live API calls from your browser with your own token.
 
 ## Two ways to use the client
 

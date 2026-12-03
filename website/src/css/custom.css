@@ -1,35 +1,84 @@
 /**
- * Coinray branding. Infima variable overrides.
- * Brand blue #0082f3, deep-purple accent #2c2548 (from coinray.io).
+ * Altrady Data docs: Altrady Brand Style Guide 2025, matching
+ * www.altrady.com/market-data (same tokens as coinray-rails brand_tokens.css).
  */
 
+@font-face { font-family: "Plus Jakarta Sans"; font-weight: 200 800; font-display: swap; src: url("/fonts/plus-jakarta-sans-latin.woff2") format("woff2"); }
+@font-face { font-family: "Roboto"; font-weight: 100 900; font-display: swap; src: url("/fonts/roboto-latin.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-display: swap; src: url("/fonts/jetbrains-mono-latin.woff2") format("woff2"); }
+
 :root {
-  --ifm-color-primary: #0082f3;
-  --ifm-color-primary-dark: #0075db;
-  --ifm-color-primary-darker: #006fcf;
-  --ifm-color-primary-darkest: #0062b6;
-  --ifm-color-primary-light: #1a8ff4;
-  --ifm-color-primary-lighter: #2695f5;
-  --ifm-color-primary-lightest: #40a1f6;
-  --ifm-code-font-size: 95%;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
+  --brand-blue: #2563EB;
+  --brand-blue-text: #5A8BF5;
+  --brand-blue-action: #155DFC;
+  --brand-black: #0F1112;
+  --brand-navy: #0F172A;
+
+  --ifm-color-primary: #2563EB;
+  --ifm-color-primary-dark: #1d55d6;
+  --ifm-color-primary-darker: #1b50ca;
+  --ifm-color-primary-darkest: #1E4AAA;
+  --ifm-color-primary-light: #3d75ee;
+  --ifm-color-primary-lighter: #4a7fef;
+  --ifm-color-primary-lightest: #6f99f2;
+
+  --ifm-font-family-base: "Roboto", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  --ifm-heading-font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --ifm-font-family-monospace: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ifm-heading-font-weight: 700;
+  --ifm-code-font-size: 92%;
+  --ifm-global-radius: 10px;
+  --ifm-navbar-height: 64px;
+  --docusaurus-highlighted-code-line-bg: rgba(37, 99, 235, 0.12);
 }
 
 [data-theme='dark'] {
-  --ifm-color-primary: #4dabf7;
-  --ifm-color-primary-dark: #2e9df5;
-  --ifm-color-primary-darker: #1f96f4;
-  --ifm-color-primary-darkest: #0a82e8;
-  --ifm-color-primary-light: #6cb9f9;
-  --ifm-color-primary-lighter: #7bc0f9;
-  --ifm-color-primary-lightest: #a3d4fb;
+  --ifm-color-primary: #5A8BF5;
+  --ifm-color-primary-dark: #4279f3;
+  --ifm-color-primary-darker: #3570f2;
+  --ifm-color-primary-darkest: #1f5ce8;
+  --ifm-color-primary-light: #729df7;
+  --ifm-color-primary-lighter: #7fa6f7;
+  --ifm-color-primary-lightest: #a3bff9;
 
-  /* Coinray deep-purple surfaces */
-  --ifm-background-color: #1d1830;
-  --ifm-background-surface-color: #2c2548;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+  --ifm-background-color: #0F1112;
+  --ifm-background-surface-color: #0F172A;
+  --ifm-navbar-background-color: rgba(15, 17, 18, 0.92);
+  --ifm-footer-background-color: #0b0d0e;
+  --ifm-toc-border-color: rgba(255, 255, 255, 0.08);
+  --ifm-hr-border-color: rgba(255, 255, 255, 0.08);
+  --ifm-color-emphasis-300: rgba(255, 255, 255, 0.12);
+  --ifm-font-color-base: #ECECEC;
+  --ifm-code-background: rgba(255, 255, 255, 0.06);
+  --docusaurus-highlighted-code-line-bg: rgba(90, 139, 245, 0.15);
 }
 
-[data-theme='dark'] .navbar {
-  background-color: #2c2548;
+h1, h2, h3, h4 { letter-spacing: -0.01em; }
+
+.navbar { border-bottom: 1px solid var(--ifm-toc-border-color); backdrop-filter: blur(8px); box-shadow: none; }
+.navbar__logo img { height: 22px; }
+.navbar__title { font-family: var(--ifm-heading-font-family); font-weight: 600; color: var(--ifm-color-primary); }
+.navbar__item.button--cta {
+  background: var(--brand-blue-action); color: #fff; border-radius: 8px;
+  padding: 6px 14px; margin-left: 8px; font-weight: 600;
 }
+.navbar__item.button--cta:hover { background: var(--brand-blue); color: #fff; text-decoration: none; }
+
+/* Light/dark logo swap: Docusaurus uses srcDark for the dark theme. */
+.footer--dark { border-top: 1px solid rgba(255, 255, 255, 0.06); }
+.footer__title { font-family: var(--ifm-heading-font-family); }
+
+.theme-doc-sidebar-menu .menu__link--active { font-weight: 600; }
+.markdown h1:first-child { font-size: 2.2rem; }
+.alert { border-radius: 10px; }
+
+/* Live code blocks: the editable area and its result. */
+div[class*="playgroundHeader"] { font-family: var(--ifm-heading-font-family); letter-spacing: 0.02em; }
+
+/* Hero glow behind the first heading, as on /market-data. */
+[data-theme='dark'] .main-wrapper {
+  background: radial-gradient(ellipse at 100% 0%, rgba(37, 99, 235, 0.18) 0%, rgba(30, 74, 170, 0.08) 30%, transparent 60%) no-repeat;
+}
+
+.footer--dark { --ifm-footer-background-color: #0b0d0e; background-color: #0b0d0e; }
+.footer--dark .footer__copyright { color: #838485; }
