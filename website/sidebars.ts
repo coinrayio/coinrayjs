@@ -15,6 +15,7 @@ const sidebars: SidebarsConfig = {
   charts: [
     'charts/index',
     'charts/getting-started',
+    'charts/frameworks',
     'charts/data-loading',
     'charts/customization',
     'charts/features',
