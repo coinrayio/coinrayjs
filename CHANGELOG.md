@@ -1,3 +1,6 @@
+# Version 2.2.1
+- `subscribeBigTrades` / `unsubscribeBigTrades` (client and cache): live big taker orders (prints grouped into whole orders) on the `big_trades` channel, as `BigTrade` rows (time, VWAP price, amount, quote, side, fills, price range); resubscribed after a reconnect. Needs a token with the `volume_footprint` feature
+
 # Version 2.2.0
 - Altrady Data (formerly Coinray): the library is also published as `@altrady/data` (same code and version as `coinrayjs`, which stays published and unchanged for existing installs)
 - New `AltradyData` and `AltradyDataCache` classes: the same client and cache, defaulting to the Altrady Data gateway (`data-gateway.altrady.com`); endpoints can still be overridden. `ALTRADY_DATA_ENDPOINTS` exported

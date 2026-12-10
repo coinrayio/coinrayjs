@@ -9,7 +9,7 @@ import _ from "lodash";
 import {formulaCandles, formulaLegs, formulaSymbolInfo, FormulaNode, isFormula, latestFormulaCandle, parseFormula} from "./formula";
 import FormulaMarket from "./formula-market";
 import Broker, {isBrokerSymbol} from "./broker";
-import {BrokerInstrument} from "./types";
+import {BigTradesUpdate, BrokerInstrument} from "./types";
 
 interface ExchangeMap {
   [key: string]: Exchange;
@@ -802,6 +802,18 @@ export default class CoinrayCache extends EventEmitter {
     if (isFormula(coinraySymbol)) throw new Error("Not supported for formula symbols")
     const api = this.apiForSymbol(coinraySymbol)
     await api.subscribeTrades({coinraySymbol}, callback)
+  }
+
+  async subscribeBigTrades({coinraySymbol}: MarketParam, callback: (payload: BigTradesUpdate) => void) {
+    if (isBrokerSymbol(coinraySymbol) || isFormula(coinraySymbol)) return
+    const api = this.apiForSymbol(coinraySymbol)
+    await api.subscribeBigTrades({coinraySymbol}, callback)
+  }
+
+  async unsubscribeBigTrades({coinraySymbol}: MarketParam, callback?: (payload: BigTradesUpdate) => void) {
+    if (isBrokerSymbol(coinraySymbol) || isFormula(coinraySymbol)) return
+    const api = this.apiForSymbol(coinraySymbol)
+    await api.unsubscribeBigTrades({coinraySymbol}, callback)
   }
 
   async unsubscribeTrades({coinraySymbol}: MarketParam, callback?: (payload: any) => void) {

@@ -32,6 +32,8 @@ import {
   Ticker,
   TickerSnapshot,
   Trade,
+  BigTrade,
+  BigTradesUpdate,
   UpdateOrderParams,
 } from "./types";
 import Exchange from "./exchange";
@@ -95,6 +97,7 @@ export default class Coinray {
   private _tickerSymbols: Map<String, any> = new Map();
   private _tradeListeners: any = {};
   private _tradeSnapshots: any = {};
+  private _bigTradeListeners: any = {};
   private _orderbookListeners: any = {};
   private _orderbookSnapshots: any = {};
 
@@ -111,6 +114,7 @@ export default class Coinray {
   private _nonceOffset: number;
   private tickersSubscribed: boolean = false;
   private tradesSubscribed: boolean = false;
+  private bigTradesSubscribed: boolean = false;
   private orderBookSubscribed: boolean = false;
   private _timeOffset: number;
   private _timeOffsetTimeout: any;
@@ -144,6 +148,7 @@ export default class Coinray {
 
   destroy = () => {
     this._tradeListeners = {};
+    this._bigTradeListeners = {};
     this._orderbookListeners = {};
     this._tickerListeners = new Map();
     this._tickerSymbols = new Map();
@@ -309,6 +314,11 @@ export default class Coinray {
       if (this._tradeListeners[coinraySymbol].length > 0) {
         const channel = this.getChannel("trades");
         channel.push("subscribe", {symbols: coinraySymbol, snapshots: true}, 5000);
+      }
+    });
+    Object.keys(this._bigTradeListeners).forEach((coinraySymbol) => {
+      if (this._bigTradeListeners[coinraySymbol].length > 0) {
+        this.getChannel("big_trades").push("subscribe", {symbols: coinraySymbol}, 5000);
       }
     });
     Object.keys(this._orderbookListeners).forEach((coinraySymbol) => {
@@ -479,6 +489,45 @@ export default class Coinray {
     } else {
       this._tradeSnapshots[coinraySymbol] = []
       this._tradeListeners[coinraySymbol] = []
+    }
+  };
+
+  // Big taker orders (grouped prints), pushed as they close; no snapshot on join (history is
+  // GET candles/big-trades). Needs a ws token with the volume_footprint feature claim.
+  subscribeBigTrades = async ({coinraySymbol}: MarketParam, callback: (payload: BigTradesUpdate) => void) => {
+    if (this._bigTradeListeners[coinraySymbol] && this._bigTradeListeners[coinraySymbol].length > 0) {
+      if (!this._bigTradeListeners[coinraySymbol].includes(callback)) {
+        this._bigTradeListeners[coinraySymbol].push(callback);
+      }
+      return callback
+    }
+
+    this._bigTradeListeners[coinraySymbol] = [callback];
+
+    await this.connect();
+    const channel = this.getChannel("big_trades");
+    channel.push("subscribe", {symbols: coinraySymbol}, 5000);
+
+    if (this.bigTradesSubscribed) {
+      return callback
+    }
+    this.bigTradesSubscribed = true;
+
+    channel.on("update", ({symbol, trades}: {symbol: string, trades: BigTrade[]}) => {
+      const callbacks = (this._bigTradeListeners[symbol] || []) as Array<(payload: BigTradesUpdate) => void>;
+      callbacks.forEach((cb) => cb({type: "bigTrades:update", coinraySymbol: symbol, trades}))
+    });
+    channel.on("error", (payload) => console.error(payload));
+
+    return callback
+  };
+
+  unsubscribeBigTrades = ({coinraySymbol}: MarketParam, callback?: (payload: BigTradesUpdate) => void) => {
+    const listeners = this._bigTradeListeners[coinraySymbol]
+    if (!listeners || listeners.length === 0) return
+    this._bigTradeListeners[coinraySymbol] = callback ? listeners.filter((c: any) => c !== callback) : []
+    if (this._bigTradeListeners[coinraySymbol].length === 0) {
+      this.getChannel("big_trades").push("unsubscribe", {symbols: coinraySymbol}, 5000)
     }
   };
 

@@ -118,6 +118,27 @@ export interface MarketsUpdatedEvent {
   exchangeCodes: string[]
 }
 
+/** One big taker order (grouped prints), as the big_trades channel and GET candles/big-trades send it. */
+export interface BigTrade {
+  /** Unix ms of the order's first print. */
+  time: number,
+  /** Volume-weighted price. */
+  price: number,
+  amount: number,
+  /** Quote (USD) size. */
+  quote: number,
+  side: "buy" | "sell",
+  fills: number,
+  price_low: number,
+  price_high: number,
+}
+
+export interface BigTradesUpdate {
+  type: "bigTrades:update",
+  coinraySymbol: string,
+  trades: BigTrade[],
+}
+
 export interface TradeList {
   coinraySymbol: string,
   trades: Trade[]

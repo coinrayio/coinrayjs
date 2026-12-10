@@ -1,6 +1,6 @@
 {
   "name": "coinrayjs",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "Javascript Library for Coinray.io",
   "main": "./dist/coinrayjs.js",
   "type": "module",
