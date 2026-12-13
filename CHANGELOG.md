@@ -1,3 +1,6 @@
+# Version 2.2.2
+- `wrapApiKey` seals the API key together with the owning account (`sub`, the token subject), so Coinray only re-wraps it for that account
+
 # Version 2.2.1
 - `subscribeBigTrades` / `unsubscribeBigTrades` (client and cache): live big taker orders (prints grouped into whole orders) on the `big_trades` channel, as `BigTrade` rows (time, VWAP price, amount, quote, side, fills, price range); resubscribed after a reconnect. Needs a token with the `volume_footprint` feature
 

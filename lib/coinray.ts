@@ -979,7 +979,10 @@ export default class Coinray {
         encryptedApiKey = apiKeySettings
       } else {
         const apiKey = JSON.stringify(apiKeySettings);
-        encryptedApiKey = await encryptPayload(await createJWT({apiKey}), publicKey);
+        // sub: the owning account (token subject). Coinray only re-wraps a sealed key for its owner,
+        // so a key sealed here cannot be unwrapped with another account's credential.
+        const sub = parseJWT(await this.getToken()).body.sub;
+        encryptedApiKey = await encryptPayload(await createJWT({apiKey, sub}), publicKey);
       }
 
       const {result} = await this.post("credentials/wrap_api_key", {
