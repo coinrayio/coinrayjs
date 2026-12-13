@@ -1,3 +1,6 @@
+# Version 2.2.3
+- A request refused because of its token (key rotation: 403 `invalid_vault_key` / `Unknown signing key` / `Invalid token`, or the gateway's 401) fetches a new token through `onTokenExpired` once and retries, instead of failing until the token reaches its own exp. Concurrent refused requests share one refresh; permission errors and broker `session_ended` do not refresh
+
 # Version 2.2.2
 - `wrapApiKey` seals the API key together with the owning account (`sub`, the token subject), so Coinray only re-wraps it for that account
 

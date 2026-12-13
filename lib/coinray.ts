@@ -1264,7 +1264,57 @@ export default class Coinray {
   ): Promise<{ result: any; _headers: Record<string, string>; _status?: number }> =>
       await this._request(endpoint, "delete", attributes);
 
+  // A token signed with a key the server has retired is refused before its own exp. Coinray says so
+  // with 401 (gateway) or 403 plus one of these messages; permission errors (other 403s) never match.
+  private static _tokenRejected(error: any): boolean {
+    if (!(error instanceof CoinrayError)) return false
+    // The gateway answers a plain-text 401 (no code); broker 401s carry a code (session_ended) and are not about the token.
+    if (error.status === 401 && (error.errorCode === undefined || error.errorCode === null)) return true
+    return (error.status === 401 || error.status === 403) &&
+      /invalid_vault_key|unknown signing key|invalid token|token expired/i.test(String(error.errorMessage || ""))
+  }
+
+  // Fetch a new token through onTokenExpired once, shared by every request that was refused at the
+  // same time. False when there is no callback or it gave back the refused token.
+  private _forceRefreshToken = async (refused: string): Promise<boolean> => {
+    if (!this._onTokenExpired) return false
+    if (this._token !== refused) return true // another request already refreshed it
+    try {
+      if (!this._refreshingToken) {
+        this._refreshingToken = this._onTokenExpired()
+      }
+      const token = await this._refreshingToken
+      this._refreshingToken = undefined
+      if (!token || token === refused || jwtExpired(token)) return false
+      this._token = token
+      this.reconnect()
+      return true
+    } catch (error) {
+      this._refreshingToken = undefined
+      console.log("Coinray token could not be refreshed", error)
+      return false
+    }
+  };
+
+  // Every REST call: when the server refuses the token (key rotation), refresh it once and retry,
+  // instead of failing until the token reaches its own exp.
   private async _request(
+      endpoint: string,
+      method: Method,
+      attributes
+  ): Promise<{ result: any; _headers: Record<string, string>; _status?: number }> {
+    const token = this._token
+    try {
+      return await this._requestOnce(endpoint, method, attributes)
+    } catch (error) {
+      if (Coinray._tokenRejected(error) && await this._forceRefreshToken(token)) {
+        return await this._requestOnce(endpoint, method, attributes)
+      }
+      throw error
+    }
+  }
+
+  private async _requestOnce(
       endpoint: string,
       method: Method,
       {
