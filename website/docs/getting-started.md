@@ -56,7 +56,7 @@ curl -X POST https://data.altrady.com/oauth/token \
 { "access_token": "eyJ...", "token_type": "Bearer", "expires_in": 2592000 }
 ```
 
-Tokens are valid for **30 days** on paid plans (trial keys expire 7 days after registration).
+Tokens are valid for **30 days** on paid plans (trial keys expire 5 days after registration).
 There is no refresh token: call the endpoint again to get a fresh one. Keep the
 `client_secret` on your backend, never in the browser.
 
