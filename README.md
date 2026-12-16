@@ -19,7 +19,7 @@ client.unsubscribeTrades({coinraySymbol: "BINA_BTC_ETH"}, handle);
 ### Subscribe to candles
 ```js
 const handle = client.subscribeCandles({coinraySymbol: "BINA_BTC_ETH", resolution: "60"}, (msg) => console.log("BINA_BTC_ETH:", msg));
-client.subscribeCandles({coinraySymbol: "BINA_BTC_ETH", resolution: "60"}, handle);
+client.unsubscribeCandles({coinraySymbol: "BINA_BTC_ETH", resolution: "60"}, handle);
 ```
 
 ---

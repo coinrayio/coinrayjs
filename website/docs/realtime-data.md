@@ -41,14 +41,19 @@ client.unsubscribeOrderBook({coinraySymbol: "BINA_USDT_BTC"}, onBook);
 ## Tickers
 
 Tickers are subscribed in batches by Altrady Data symbol. Pass `reset: true` to replace the current
-set instead of adding to it.
+set instead of adding to it. Updates come in batches per exchange: the payload carries `exchangeCode`
+and a `tickers` array.
 
 ```js
-const onTicker = (ticker) => console.log(ticker.coinraySymbol, ticker.lastPrice);
+const onTickers = ({exchangeCode, tickers}) => {
+  for (const t of tickers) {
+    console.log(exchangeCode, t.coinraySymbol, t.lastPrice.toString());
+  }
+};
 
-client.subscribeTickers(["BINA_USDT_BTC", "BINA_USDT_ETH"], false, onTicker);
+client.subscribeTickers(["BINA_USDT_BTC", "BINA_USDT_ETH"], false, onTickers);
 
-client.unsubscribeTickers(["BINA_USDT_ETH"], onTicker);
+client.unsubscribeTickers(["BINA_USDT_ETH"], onTickers);
 client.unsubscribeAllTickers();
 ```
 
