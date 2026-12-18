@@ -1,3 +1,6 @@
+# Version 2.2.4
+- Charts load history before 2018: `getHistoryCandles` no longer returns no candles for years before 2018 without asking the server, so markets with older history (the Altrady Aggregate index has daily candles from April 2013) scroll back to their first candle
+
 # Version 2.2.3
 - A request refused because of its token (key rotation: 403 `invalid_vault_key` / `Unknown signing key` / `Invalid token`, or the gateway's 401) fetches a new token through `onTokenExpired` once and retries, instead of failing until the token reaches its own exp. Concurrent refused requests share one refresh; permission errors and broker `session_ended` do not refresh
 

@@ -874,9 +874,6 @@ export default class Coinray {
     if (cachedCandlesResponses) {
       return cachedCandlesResponses
     } else {
-      if (getParams.params.year < 2018) {
-        return new Promise((resolve) => resolve([]))
-      }
       let {result} = await this.get("candles/history", getParams)
       if (result.candles) {
         let candles = result.candles.map(Coinray._parseCandle)
